@@ -1,4 +1,4 @@
-The ISA is little endian and is defined to use a very select few instruction formats. All addresses are 20 bits long, while registers are 32 bits wide and there are 16 registers, as follows, with their encoding:
+Hrotti is a little Endian RISC ISA. All addresses are 20 bits long, while registers are 32 bits wide and there are 16 registers, as follows, with their encoding:
 ID:            0         1   2   3   4   5   6        7          8    9    A    B           C          D              E                   F
 FUNCTION: accumulator   general purpose register    counter    general purpose pointer     flags   base pointer   stack pointer      program counter  
 NAME:       acc         r1  r2  r3  r4  r5   r6       cnt      ptr0  ptr1 ptr2 ptr3        flags       bp             sp                  pc
@@ -11,7 +11,7 @@ flags[3]    PM. Protected Mode enable flag
 flags[4]    IE. Master interrupt enable flag
 flags[15:5] Reserved
 flags[31:16]    Interrupt enable flags. All answer to the master IE flag.
-The instruction formats are as follows:
+The instruction formats which are possible in Hrotti are as follows:
 Imm: iiiiiiiiiiiiiiiih000000rrroooooo [16 bit immediate:IMM][1 bit high/low flag:HL][6 bit reserved 0][3 bit reg ID(0-7):REG][6 bit op:OP]
 Dir: aaaaaaaaaaaaaaaaaaaaffrrrroooooo [20 bit address:ADDR][2 bit function ID:FUN][4 bit reg ID:REG][6 bit op:OP]
 Ind: aaaaaaaaaaaaaaaaaaaaRRRrrroooooo [20 bit address:ADDR][3 bit reg ID(8-F):PTR][3 bit reg ID(0-7):REG][6 bit op:OP]
@@ -23,7 +23,7 @@ OP       fmt     params                     asm                            psudo
 -----------------------------------DATA LOADING---------------------------------------------------------------------------
 010000   Imm     HL=0, REG, IMM             lli  REG, IMM                  REG[15:0] = IMM
 010000   Imm     HL=1, REG, IMM             lhi  REG, IMM                  REG[31:15] = IMM
-000001   Dir	 FUN=00, ADDR, REG          lub  REG, [ADDR]           	   REG = getByte(ADDR)
+000001   Dir	   FUN=00, ADDR, REG          lub  REG, [ADDR]           	   REG = getByte(ADDR)
 000001   Dir     FUN=01, ADDR, REG          luh  REG, [ADDR]           	   REG = getHalf(ADDR)
 000001   Dir     FUN=10, ADDR, REG          lsb  REG, [ADDR]           	   REG = s(getByte(ADDR))
 000001   Dir     FUN=11, ADDR, REG          lsh  REG, [ADDR]           	   REG = s(getHalf(ADDR))
@@ -31,24 +31,24 @@ OP       fmt     params                     asm                            psudo
 000010   Dir     FUN=01, ADDR, REG          sh   [ADDR], REG           	   setHalf(ADDR, REG[15:0]
 000010   Dir     FUN=10, ADDR, REG          sw   [ADDR], REG           	   setWord(ADDR, REG)
 000010   Dir     FUN=11, ADDR, REG          lw   [ADDR], REG           	   REG = getWord(ADDR)
-001000   Ind     ADDR, PTR, REG             lib  REG, [ADDR+PTR]  	   REG = getByte(ADDR+PTR)
-001001   Ind     ADDR, PTR, REG       	    lih  REG, [ADDR+PTR]  	   REG = getHalf(ADDR+PTR)
-001010   Ind     ADDR, PTR, REG             lisb REG, [ADDR+PTR] 	   REG = s(getByte(ADDR+PTR))
-001010   Ind     ADDR, PTR, REG             lish REG, [ADDR+PTR]  	   REG = s(getHalf(ADDR+PTR))
-001100   Ind     ADDR, PTR, REG             sib  [ADDR+PTR], REG  	   setByte(ADDR+PTR, REG[7:0])
-001101   Ind     ADDR, PTR, REG             sih  [ADDR+PTR], REG  	   setHalf(ADDR+PTR, REG[15:0])
-001110   Ind     ADDR, PTR, REG             siw  [ADDR+PTR], REG  	   setWord(ADDR+PTR, REG)
-001111   Ind     ADDR, PTR, REG             liw  REG, [ADDR+PTR]  	   REG = getWord(ADDR+PTR)
+001000   Ind     ADDR, PTR, REG             lib  REG, [ADDR+PTR]  	       REG = getByte(ADDR+PTR)
+001001   Ind     ADDR, PTR, REG       	    lih  REG, [ADDR+PTR]  	       REG = getHalf(ADDR+PTR)
+001010   Ind     ADDR, PTR, REG             lisb REG, [ADDR+PTR] 	         REG = s(getByte(ADDR+PTR))
+001010   Ind     ADDR, PTR, REG             lish REG, [ADDR+PTR]  	       REG = s(getHalf(ADDR+PTR))
+001100   Ind     ADDR, PTR, REG             sib  [ADDR+PTR], REG  	       setByte(ADDR+PTR, REG[7:0])
+001101   Ind     ADDR, PTR, REG             sih  [ADDR+PTR], REG  	       setHalf(ADDR+PTR, REG[15:0])
+001110   Ind     ADDR, PTR, REG             siw  [ADDR+PTR], REG  	       setWord(ADDR+PTR, REG)
+001111   Ind     ADDR, PTR, REG             liw  REG, [ADDR+PTR]  	       REG = getWord(ADDR+PTR)
 010001   Dir     FUN=00, REG                push REG                       push(REG)
 010001   Dir     FUN=01, REG                pop  REG                       REG=pop()
 010001   Dir     FUN=10, ADDR               push [ADDR]                    push(getWord(ADDR))
 010001   Dir     FUN=11, ADDR               pop  [ADDR]                    setWord(ADDR, pop())
 010010   Imm     HL=0, IMM                  lpt  IMM                       PT_base = IMM*16
 010010   Imm     HL=1, IMM                  lit  IMM                       IT_base = IMM*16
-010011   Imm     HL=0, IMM[7:0] as PORT     out  PORT, REG		   PORT = REG[7:0]
-010011   Imm	 HL=1, IMM[7:0] as PORT	    in	 REG, PORT		   REG[7:0] = PORT
+010011   Imm     HL=0, IMM[7:0] as PORT     out  PORT, REG		             PORT = REG[7:0]
+010011   Imm	   HL=1, IMM[7:0] as PORT	    in	 REG, PORT		             REG[7:0] = PORT
 -----------------------------------MATH--------------------------------------------------------------------------------------------
-000011   Reg     FUN=0000, SRC, DEST        mov  DEST, SRC		   DEST=SRC
+000011   Reg     FUN=0000, SRC, DEST        mov  DEST, SRC		             DEST=SRC
 000011   Reg     FUN=0001, SRC, DEST        add  DEST, SRC             	   DEST=SRC+DEST
 000011   Reg     FUN=0010, SRC, DEST        sub  DEST, SRC             	   DEST=DEST-SRC
 000011   Reg     FUN=0011, SRC, DEST        mul  DEST, SRC             	   DEST=SRC*DEST
@@ -65,7 +65,7 @@ OP       fmt     params                     asm                            psudo
 000011   Reg     FUN=1110, SRC, DEST        sra  DEST, SRC                 DEST = s((DEST>>SRC)[31-SRC:0])
 000011   Reg     FUN=1111, SRC, DEST        srl  DEST, SRC                 DEST = DEST>>SRC
 ---------------------------------JUMP and CALL--------------------------------------------------------------------------------
-000100   Jmp     COND=000,ADDR,PTR          jmp  ADDR + PTR		   PC  = ADDR+PTR
+000100   Jmp     COND=000,ADDR,PTR          jmp  ADDR + PTR		             PC  = ADDR+PTR
 000100   Jmp     COND=001,ADDR,PTR          je   ADDR + PTR                if flags[1:0] == 0b10 then PC = ADDR+PTR
 000100   Jmp     COND=010,ADDR,PTR          jne  ADDR + PTR                if flags[1:0] == 0b11 or 0b01 then PC = ADDR+PTR
 000100   Jmp     COND=011,ADDR,PTR          jlt  ADDR + PTR                if flags[1:0] == 0b11 then PC = ADDR+PTR
@@ -80,6 +80,6 @@ OP       fmt     params                     asm                            psudo
 000101   Jmp     COND=100,ADDR,PTR          cgt  ADDR + PTR                if flags[1:0] == 0b01 then push(PC); PC = ADDR+PTR
 000101   Jmp     COND=101,ADDR,PTR          cz   ADDR + PTR                if flags[2] then push(PC); PC = ADDR+PTR
 000101   Jmp     COND=110,ADDR,PTR          cct  ADDR + PTR                if cnt==0 then push(PC); PC = ADDR+PTR
-000110   None                               ret                      	   PC=pop()
-000111   None                               iret			   flags=pop(), PC=pop()
+000110   None                               ret                      	     PC=pop()
+000111   None                               iret			                     flags=pop(), PC=pop()
 111111   Imm     IMM[7:0] as IV             int  IV                        raise(IV)

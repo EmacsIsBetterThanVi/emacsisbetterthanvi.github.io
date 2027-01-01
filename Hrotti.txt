@@ -1,4 +1,4 @@
-Hrotti is a little Endian RISC ISA. All addresses are 20 bits long, while registers are 32 bits wide and there are 16 registers, as follows, with their encoding:
+Hrotti is a little Endian RISC ISA. All addresses are 20 bits wide, while registers are 32 bits wide and there are 16 registers, as follows, with their encoding:
 ID:            0         1   2   3   4   5   6        7          8    9    A    B           C          D              E                   F
 FUNCTION: accumulator   general purpose register    counter    general purpose pointer     flags   base pointer   stack pointer      program counter  
 NAME:       acc         r1  r2  r3  r4  r5   r6       cnt      ptr0  ptr1 ptr2 ptr3        flags       bp             sp                  pc
@@ -11,12 +11,14 @@ flags[3]    PM. Protected Mode enable flag
 flags[4]    IE. Master interrupt enable flag
 flags[15:5] Reserved
 flags[31:16]    Interrupt enable flags. All answer to the master IE flag.
+
 The instruction formats which are possible in Hrotti are as follows:
 Imm: iiiiiiiiiiiiiiiih000000rrroooooo [16 bit immediate:IMM][1 bit high/low flag:HL][6 bit reserved 0][3 bit reg ID(0-7):REG][6 bit op:OP]
 Dir: aaaaaaaaaaaaaaaaaaaaffrrrroooooo [20 bit address:ADDR][2 bit function ID:FUN][4 bit reg ID:REG][6 bit op:OP]
 Ind: aaaaaaaaaaaaaaaaaaaaRRRrrroooooo [20 bit address:ADDR][3 bit reg ID(8-F):PTR][3 bit reg ID(0-7):REG][6 bit op:OP]
-Reg: 00000000000000ffffRRRRrrrroooooo [16 bit reserved 0][4 bit function ID:FUN][4 bit reg ID: SRC][4 bit reg ID: DEST][6 bit op:OP]
+Reg: 00000000000000ffffRRRRrrrroooooo [14 bit reserved 0][4 bit function ID:FUN][4 bit reg ID: SRC][4 bit reg ID: DEST][6 bit op:OP]
 Jmp: aaaaaaaaaaaaaaaaaaaaRRRcccoooooo [20 bit address: ADDR][3 bit reg ID(8-F):PTR][3 bit condition:COND][6 bit op:OP]
+
 The instruction set contains the following: (Note that all numbers are outside of the psudocode field are in binary unless noted, s(val) means sign extend to the size of the receiver, otherwise, zero extend )
 OP       fmt     params                     asm                            psudocode
 000000   None                               nop
@@ -57,8 +59,8 @@ OP       fmt     params                     asm                            psudo
 000011   Reg     FUN=0110, SRC, DEST        and  DEST, SRC                 DEST=SRC&DEST
 000011   Reg     FUN=0111, SRC, DEST        or   DEST, SRC                 DEST=SRC|DEST
 000011   Reg     FUN=1000, SRC, DEST        xor  DEST, SRC                 DEST=DEST^SRC
-000011   Reg     FUN=1001, SRC, DEST        cmp  DEST, SRC             	   FLAGS[1:0] = SRC <=> DEST
-000011   Reg     FUN=1010, SRC, DEST        cms  DEST, SRC             	   FLAGS[1:0] = SRC s<=> DEST
+000011   Reg     FUN=1001, SRC, DEST        cmp  DEST, SRC             	   FLAGS[1:0] = DEST <=> SRC
+000011   Reg     FUN=1010, SRC, DEST        cms  DEST, SRC             	   FLAGS[1:0] = DEST s<=> SRC
 000011   Reg     FUN=1011, SRC, DEST        not  DEST, SRC                 DEST=~SRC
 000011   Reg     FUN=1100, SRC, DEST        neg  DEST, SRC             	   DEST=-SRC
 000011   Reg     FUN=1101, SRC, DEST        shl  DEST, SRC                 DEST = DEST<<SRC
